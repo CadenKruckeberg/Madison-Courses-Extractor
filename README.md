@@ -1,6 +1,6 @@
 # Madison Courses Extractor
 > [!NOTE]
-> Active development and maintenance of this project is now done under the [Madgrades extractor](https://github.com/Madgrades/madgrades-extractor)! This repository is now read-only.
+> The first commit of this project serves as the base for the [Madgrades extractor](https://github.com/Madgrades/madgrades-extractor)!
 
 This tool extracts data from the University of Wisconsin–Madison's [Percentage Distribution of Grades Reports (PDGR)](https://registrar.wisc.edu/grade-reports/#:~:text=Course%20Grade%2DDistribution%20Reports) and [Departmental Instructional Reports (DIR)](https://registrar.wisc.edu/curricular-build/#dir:~:text=The%20Departmental%20Instructional%20Report%20%28DIR%29%20contains%20every%20scheduled%20course%20section%20for%20every%20department%2E), interprets the data as a human would, converts them to tabular form, and outputs them as CSV files.
 
