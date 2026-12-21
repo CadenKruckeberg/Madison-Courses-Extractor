@@ -92,6 +92,7 @@ public final class PdgrFormat1 implements PdfFormat {
           + "^" + Regexes.PLEASE_NOTE_REGEX + "$|"
           + "\\*\\*\\*S/SDandU/UD:InSpring2020twonewlettergradeswerecreated:SD\\(Satisfactory-Disruption\\)andUD\\(Unsatisfactory-Disruption\\)\\.Thesenewgradesarecombinedwith“S”and\"U”onthisreport|"
           + "report\\.\\.|" // the wrapped end of a particular note
+          + "\\*\\*\\*\\*StartinginSpring2021LawSchoolGPAstakeintoaccountallgrades\\.Priortothisterm,onlygradesthatmatchedthestandardgradingscalewereincludedwhichincorrectlydecreasedLawSchool'soverallGPA\\.|"
           + "^" + Regexes.DEPT_TOTAL_REGEX + "$|"
           + "^.*" + Regexes.SUMMARY_BY_LEVEL_REGEX + ".*$|"
           + "^" + Regexes.FRESHMEN_REGEX + "$|"
