@@ -62,7 +62,7 @@ public class Report {
           this.HEADERS = Collections.unmodifiableList(
               Arrays.asList("Term Code", "Academic Group Code", "Subject Short Description", "Subject Code",
                   "Subject Abbreviation", "Course Name", "Course Number", "Section", "# Grades", "Ave GPA", "A",
-                  "AB", "B", "BC", "C", "D", "F", "S/SD", "U/UD", "CR", "N", "P", "I", "N", "NR", "Other",
+                  "AB", "B", "BC", "C", "D", "F", "S", "U", "CR", "N", "P", "I", "N", "NR", "Other",
                   "PDF Page Number", "Tabula Row Index"));
           break;
         default:
