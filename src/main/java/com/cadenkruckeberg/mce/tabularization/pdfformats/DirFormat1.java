@@ -86,7 +86,7 @@ public final class DirFormat1 implements PdfFormat {
       + Regexes.OFFER_REGEX
       + "(?:" + Regexes.TIME_REGEX + ")?"
       + "(?:" + Regexes.DAYS_OF_WEEK_REGEX + ")?"
-      + "(?:" + Regexes.FACILITIY_ID_REGEX + ")?"
+      + "(?:" + Regexes.FACILITY_ID_REGEX + ")?"
       + "(?:" + Regexes.COMBINED_ENROLLMENT_REGEX + ")?"
       + Regexes.TOTAL_ENROLLMENT_REGEX
       + "(?:" + Regexes.EMPLOYEE_ID_REGEX + ")?"

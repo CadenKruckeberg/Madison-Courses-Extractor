@@ -35,7 +35,7 @@ public final class Regexes {
   public static final String OFFER_REGEX = "\\d+";
   public static final String TIME_REGEX = "(?:\\d{1,2}:\\d{2})-?(?:\\d{1,2}:\\d{2})?";
   public static final String DAYS_OF_WEEK_REGEX = "M?T?W?R?F?S?N?";
-  public static final String FACILITIY_ID_REGEX = "(?:\\d{4}-?[A-Z\\d]{4,5}|ONLINE|OFFCAMPUS?)";
+  public static final String FACILITY_ID_REGEX = "(?:\\d{4}-?[A-Z\\d]{4,5}|ONLINE|OFFCAMPUS?)";
   public static final String COMBINED_ENROLLMENT_REGEX = "\\d+";
   public static final String TOTAL_ENROLLMENT_REGEX = "\\d+";
   public static final String EMPLOYEE_ID_REGEX = "\\d{10}";

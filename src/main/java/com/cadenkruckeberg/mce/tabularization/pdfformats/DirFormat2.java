@@ -70,7 +70,7 @@ public final class DirFormat2 implements PdfFormat {
       + Regexes.COMPONENT_REGEX
       + "(?:" + Regexes.TIME_REGEX + ")?"
       + "(?:" + Regexes.DAYS_OF_WEEK_REGEX + ")?"
-      + "(?:" + Regexes.FACILITIY_ID_REGEX + ")?"
+      + "(?:" + Regexes.FACILITY_ID_REGEX + ")?"
       + "(?:" + Regexes.COMBINED_ENROLLMENT_REGEX + ")?"
       + Regexes.TOTAL_ENROLLMENT_REGEX
       + "(?:" + Regexes.EMPLOYEE_ID_REGEX + ")?"
