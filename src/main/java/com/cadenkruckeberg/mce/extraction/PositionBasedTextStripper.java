@@ -18,6 +18,10 @@ import org.apache.pdfbox.text.TextPosition;
  * This keeps PDFBox's normal TextPosition processing, including font decoding,
  * duplicate overlapping text suppression, diacritic merging, and article/bead
  * handling. Only the final line reconstruction step is replaced.
+ *
+ * The stripper also records text positions containing U+FFFC or U+FFFD while
+ * producing raw text. Callers use those positions to restore those characters
+ * in Tabula's page text before table extraction.
  */
 public class PositionBasedTextStripper extends PDFTextStripper {
 
@@ -35,9 +39,24 @@ public class PositionBasedTextStripper extends PDFTextStripper {
   private static final float END_OF_LAST_TEXT_X_RESET_VALUE = -1;
   private static final float EXPECTED_START_OF_NEXT_WORD_X_RESET_VALUE = -Float.MAX_VALUE;
   private static final float LAST_WORD_SPACING_RESET_VALUE = -1;
+  private static final char OBJECT_REPLACEMENT_CHARACTER = '\uFFFC';
+  private static final char REPLACEMENT_CHARACTER = '\uFFFD';
+
+  private final List<TextPosition> replacementCharacterPositions = new ArrayList<>();
 
   public PositionBasedTextStripper() throws IOException {
     super();
+  }
+
+  /**
+   * Text positions containing U+FFFC or U+FFFD that were observed while
+   * extracting raw page text.
+   *
+   * These are used to restore the characters in Tabula's page text, which
+   * otherwise drops them.
+   */
+  public List<TextPosition> getReplacementCharacters() {
+    return new ArrayList<>(replacementCharacterPositions);
   }
 
   /**
@@ -55,6 +74,7 @@ public class PositionBasedTextStripper extends PDFTextStripper {
   protected void writePage() throws IOException {
     Writer output = getOutput();
 
+    replacementCharacterPositions.clear();
     output.write(getPageStart());
 
     for (List<TextPosition> textList : getCharactersByArticle()) {
@@ -147,6 +167,10 @@ public class PositionBasedTextStripper extends PDFTextStripper {
         continue;
       }
 
+      if (containsReplacementCharacter(characterValue)) {
+        replacementCharacterPositions.add(position);
+      }
+
       if (lastPosition != null
           && (position.getFont() != lastPosition.getFont()
               || position.getFontSize() != lastPosition.getFontSize())) {
@@ -220,6 +244,10 @@ public class PositionBasedTextStripper extends PDFTextStripper {
     }
 
     return !lastPosition.getUnicode().endsWith(getWordSeparator());
+  }
+
+  private static boolean containsReplacementCharacter(String value) {
+    return value.indexOf(OBJECT_REPLACEMENT_CHARACTER) >= 0 || value.indexOf(REPLACEMENT_CHARACTER) >= 0;
   }
 
   private static final class Line {

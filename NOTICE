@@ -17,7 +17,8 @@ https://github.com/tabulapdf/tabula-java
 
 Copyright (c) 2014-2016 Manuel Aristarán
 
-This project depends on tabula-java for table extraction.
+This project depends on tabula-java for table extraction. The U+FFFC/U+FFFD workaround uses only
+its public API; no tabula-java source was copied for that fix.
 
 The MIT License (MIT)
 

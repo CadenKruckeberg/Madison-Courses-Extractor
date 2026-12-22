@@ -31,7 +31,19 @@ So, the implemented strategy is heavily based on the collapsed string approach. 
 
 # Current Bugs/Extractor Inaccuracies
 
-* In grade reports starting in term 1194, some course names contain � characters. Tabula's `ObjectExtractor.extract(int pageNumber)` converts these characters into spaces. Some course names to watch out for as of August 2026:
-   * Culture et soci�t�s
-   * Features in�Italian�Literature
-   * The�Italian�Novel
+* None currently known.
+
+# Workarounds
+
+### Tabula replacement-character workaround
+
+Tabula 1.0.5 drops U+FFFC (`OBJECT REPLACEMENT CHARACTER`) and U+FFFD (`REPLACEMENT CHARACTER`) during page text extraction because its printable-character check rejects the whole Unicode `SPECIALS` block. PDFBox still exposes these characters in text positions, so `PositionBasedTextStripper` records their positions while producing raw page text, and `ReplacementCharacterPagePatcher` restores them into Tabula's `Page` before `BasicExtractionAlgorithm` runs.
+
+This workaround is intentionally narrow: only U+FFFC and U+FFFD are restored.
+
+If a future Tabula release preserves these characters in extracted `Page` text elements:
+* Bump the Tabula dependency in `pom.xml` after confirming the upstream fix.
+* In `PageExtractorWorker`, remove the `ReplacementCharacterPagePatcher.add(...)` call and pass `extractor.extract(pageNumber)` directly to the extraction algorithm.
+* Delete `ReplacementCharacterPagePatcher.java`.
+* In `PositionBasedTextStripper`, remove replacement-character recording (`replacementCharacterPositions`, `getReplacementCharacters()`, the `clear()` in `writePage()`, `containsReplacementCharacter()`, and the recording block in `buildLineText()`), then update the class Javadoc to describe only line reconstruction.
+

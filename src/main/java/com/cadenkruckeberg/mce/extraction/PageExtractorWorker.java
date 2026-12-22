@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.concurrent.Callable;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.text.PDFTextStripper;
 
 import technology.tabula.ObjectExtractor;
 import technology.tabula.Page;
@@ -55,21 +54,21 @@ public class PageExtractorWorker implements Callable<ExtractedPdfPage> {
         ObjectExtractor extractor = new ObjectExtractor(threadDoc)) {
 
       // We use a custom stripper here because in the DIR reports from terms 1066 to
-      // 1104, there is overlapping text that PDFBox fails to separate. Note that, per
-      // the design of the ExtractedPdfPage returned by this method, this custom
-      // stripper can only possibly affect the PDF page -> text conversion, not
-      // Tabula's row and column based algorithm. Because the page's raw text is only
-      // used for determining page-wide information at the point of writing this, only
-      // the page-wide information in the final output could possibly be affected by
-      // this custom stripper.
-      PDFTextStripper stripper = new PositionBasedTextStripper();
+      // 1104, there is overlapping text that PDFBox fails to separate. It also
+      // records U+FFFC and U+FFFD positions while producing raw text, and those
+      // positions are used to patch Tabula's page text. The returned raw text string
+      // is still only used for page-wide information; the recorded positions are what
+      // affect table extraction.
+      PositionBasedTextStripper stripper = new PositionBasedTextStripper();
 
       stripper.setStartPage(pageNumber);
       stripper.setEndPage(pageNumber);
       stripper.setSortByPosition(true);
       rawText = stripper.getText(threadDoc);
 
-      Page tabulaPage = extractor.extract(pageNumber); // TODO: � characters are lost here
+      Page tabulaPage = ReplacementCharacterPagePatcher.add(
+          extractor.extract(pageNumber),
+          stripper.getReplacementCharacters());
       BasicExtractionAlgorithm algorithm = new BasicExtractionAlgorithm();
       List<Table> tables = (List<Table>) algorithm.extract(tabulaPage, columns);
 
