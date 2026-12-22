@@ -160,9 +160,10 @@ public final class PdgrFormat1 implements PdfFormat {
         INTERNAL_HEADERS.indexOf("other") + 1);
 
     // Often only the "Course Total" row has the Course Name, so we cascade those up
-    // as long as the Subject Code matches
-    TableUtils.cascadeUp(includedRows, INTERNAL_HEADERS.indexOf("courseName"),
-        INTERNAL_HEADERS.indexOf("subjectCode"));
+    // within the same Subject Code and Course Number.
+    TableUtils.cascadeUpBounded(includedRows, INTERNAL_HEADERS.indexOf("courseName"),
+        INTERNAL_HEADERS.indexOf("subjectCode"), INTERNAL_HEADERS.indexOf("courseNumber"),
+        PdgrFormat1::isCourseTotal);
 
     // Then we remove those Course Total lines because they don't have any other
     // useful info
@@ -272,6 +273,10 @@ public final class PdgrFormat1 implements PdfFormat {
     }
   }
 
+  private static boolean isCourseTotal(List<String> row) {
+    return TableUtils.collapseRowToString(row).contains("CourseTotal");
+  }
+
   /**
    * Removes course total rows from the tabularized included rows.
    * <p>
@@ -286,8 +291,7 @@ public final class PdgrFormat1 implements PdfFormat {
       List<List<String>> excludedRows) {
     for (int i = includedRows.size() - 1; i >= 0; i--) {
       List<String> row = includedRows.get(i);
-      String rowString = TableUtils.collapseRowToString(row);
-      if (rowString.contains("CourseTotal")) {
+      if (isCourseTotal(row)) {
         includedRows.remove(i);
         excludedRows.add(row);
       }

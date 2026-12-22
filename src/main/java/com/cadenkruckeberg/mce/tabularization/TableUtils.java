@@ -1,6 +1,8 @@
 package com.cadenkruckeberg.mce.tabularization;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Predicate;
 
 /**
  * Utility methods for working with tabular data.
@@ -108,6 +110,60 @@ public final class TableUtils {
       } else {
         cascadeTarget = currTarget;
         cascadeCommonVal = currCommonVal;
+      }
+    }
+  }
+
+  /**
+   * Propagates values upward through a column within matching groups, bounded by a sub-group column.
+   * <p>
+   * Empty cells in the target column are replaced with the most recent non-empty value encountered
+   * later in the table when the common column matches. When {@code subGroupIndex} is provided,
+   * propagation also stops once the sub-group value changes; rows matching {@code isSummaryRow}
+   * start a new cascade and adopt the sub-group value of the first non-summary row immediately
+   * above them.
+   *
+   * @param table         the table to modify
+   * @param targetIndex   the column index whose values should be cascaded
+   * @param commonIndex   the column index used to determine grouping
+   * @param subGroupIndex the column index used to bound propagation within a group, or {@code null}
+   *                      for no sub-group bound
+   * @param isSummaryRow  predicate identifying summary rows (e.g. Course Total) that carry a target
+   *                      value for the sub-group above them
+   */
+  public static void cascadeUpBounded(List<List<String>> table, int targetIndex, int commonIndex,
+      Integer subGroupIndex, Predicate<List<String>> isSummaryRow) {
+    String cascadeTarget = "";
+    String cascadeCommonVal = "";
+    String cascadeSubGroupVal = null;
+    for (int i = table.size() - 1; i >= 0; i--) {
+      List<String> row = table.get(i);
+      String currTarget = row.get(targetIndex);
+      String currCommonVal = row.get(commonIndex);
+      String currSubGroupVal = subGroupIndex == null ? null : row.get(subGroupIndex);
+
+      if (isSummaryRow.test(row)) {
+        cascadeTarget = currTarget == null ? "" : currTarget;
+        cascadeCommonVal = currCommonVal;
+        cascadeSubGroupVal = null;
+        continue;
+      }
+
+      boolean targetEmpty = currTarget == null || currTarget.isEmpty();
+      boolean commonMatches = Objects.equals(currCommonVal, cascadeCommonVal);
+      boolean subGroupMatches = subGroupIndex == null
+          || cascadeSubGroupVal == null
+          || Objects.equals(currSubGroupVal, cascadeSubGroupVal);
+
+      if (targetEmpty && commonMatches && subGroupMatches) {
+        if (subGroupIndex != null && cascadeSubGroupVal == null) {
+          cascadeSubGroupVal = currSubGroupVal;
+        }
+        row.set(targetIndex, cascadeTarget);
+      } else {
+        cascadeTarget = currTarget == null ? "" : currTarget;
+        cascadeCommonVal = currCommonVal;
+        cascadeSubGroupVal = currSubGroupVal;
       }
     }
   }
