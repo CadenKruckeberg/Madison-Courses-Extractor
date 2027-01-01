@@ -93,7 +93,7 @@ public final class DirFormat1 implements PdfFormat {
       + "(?:" + Regexes.INSTRUCTOR_REGEX + ")?" + "$");
 
   private static final int ROW_DATA_START_INDEX = INTERNAL_HEADERS.indexOf("session");
-  private static final int ROW_DATA_END_INDEX = INTERNAL_HEADERS.indexOf("employeeId");
+  private static final int ROW_DATA_END_INDEX = INTERNAL_HEADERS.indexOf("instructor");
 
   /**
    * Converts an extracted DIR PDF into normalized tabular output.
